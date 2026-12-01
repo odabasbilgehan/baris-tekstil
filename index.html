@@ -159,6 +159,11 @@
   tr.yuksek td:first-child { box-shadow: inset 3px 0 0 var(--kirmizi); }
   tr.yuksek td.oran { font-weight: 700; }
   .rozet { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 10px; background: var(--kirmizi); color: #fff; font-size: 10.5px; font-weight: 600; vertical-align: 1px; white-space: nowrap; }
+  .rozet.uretimde { background: #d98a2b; }
+  .rozet.baslamadi { background: #8b7d7f; }
+  .kpi.bekle { border-style: dashed; }
+  .fire-mesaj.bekle { color: #a0661c; }
+  .soluk { color: var(--soluk); font-weight: 500; }
   .kpi.alarm { border-color: var(--kirmizi); background: #fdecea; }
   .kpi.alarm .l { color: var(--kirmizi); }
   .uyari-serit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; font-size: 13.5px; }
@@ -394,7 +399,7 @@
       </div>
       <div class="kart">
         <h2 id="sipBaslik">Son Açılan Siparişler</h2>
-        <p class="ipucu">En son açılan sipariş en üstte. Üstteki kutuya yazınca tüm siparişlerde arar. Bir satıra dokunursanız detayı açılır. Fire oranı %5'in üstündeki siparişler kırmızıyla işaretlenir.</p>
+        <p class="ipucu">En son açılan sipariş en üstte. Üstteki kutuya yazınca tüm siparişlerde arar. Bir satıra dokunursanız detayı açılır. Fire sadece biten siparişlerde hesaplanır (iplik iadesi girilmiş ya da 10 gündür hareket yok); %5'in üstü kırmızıyla işaretlenir. Devam edenler "Üretimde", kumaşı hiç çıkmamışlar "Başlamadı" olarak görünür.</p>
         <div class="uyari-serit"><span id="yuksekSayi"></span><label class="secim"><input type="checkbox" id="sadeceYuksek" /> Sadece %5 üstünü göster</label></div>
         <div id="fireListe"><div class="bos">Yükleniyor...</div></div>
       </div>
@@ -537,28 +542,49 @@ document.querySelectorAll(".sekme, .alt-sekme").forEach(t => t.addEventListener(
 /* ---------------- Fire ---------------- */
 let fireTum = null;
 const FIRE_ESIK = 5; // yuzde: bunun ustu kirmizi uyari
-const yuksekMi = h => h.net > 0 && h.oran > FIRE_ESIK;
+const BITTI_GUN = 10;  // iade yoksa: bu kadar gundur hareket gormeyen siparis bitmis sayilir
+// Fire sadece BITMIS sipariste degerlendirilir. Bitti = iplik iadesi girilmis (dip bobin iadesi siparis sonunda yapilir)
+// ya da BITTI_GUN gundur hic hareket yok. Kumas hic cikmadiysa "baslamadi", digerleri "uretimde" (aradaki fark kalan iplik).
+const yuksekMi = h => h.durum === "bitti" && h.net > 0 && h.oran > FIRE_ESIK;
+const DURUM_ETIKET = { baslamadi: "Başlamadı", uretimde: "Üretimde" };
+function gunOnce(d) { if (!d) return Infinity; return (Date.now() - new Date(d + "T00:00:00").getTime()) / 864e5; }
 const SON_SIPARIS = 15;      // varsayilan olarak gosterilen son acilan siparis sayisi
 let fireHepsi = false;       // "Tum siparisleri goster" acik mi
 const acilisAnahtar = r => r.acilis_tarihi || r.ilk_hareket || "";
-function fireHesap(r) { const net = r.gelen - r.iade, fire = net - r.giden; return { net, fire, oran: net !== 0 ? fire / net * 100 : 0 }; }
+function fireHesap(r) {
+  const net = r.gelen - r.iade, fire = net - r.giden;
+  let durum = "bitti";
+  if (r.giden <= 0 && r.gelen > 0) durum = "baslamadi";
+  else if (r.iade <= 0 && gunOnce(r.son_hareket) < BITTI_GUN) durum = "uretimde";
+  return { net, fire, oran: net !== 0 ? fire / net * 100 : 0, durum, hak: net > 0 ? net * FIRE_ESIK / 100 : 0 };
+}
+const durumRozet = h => h.durum === "bitti" ? "" : `<span class="rozet ${h.durum}">${DURUM_ETIKET[h.durum]}</span>`;
 
 function fireGoster(r) {
-  const h = fireHesap(r), { net, fire, oran } = h;
+  const h = fireHesap(r), { net, fire, oran, durum, hak } = h;
   const yuksek = yuksekMi(h);
-  const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
+  const bitti = durum === "bitti";
+  const cls = !bitti ? "" : (yuksek ? "neg" : (fire < 0 ? "pos" : ""));
   const alarm = yuksek ? "alarm" : "vurgu";
+  let mesaj = "";
+  if (durum === "baslamadi") mesaj = `<p class="fire-mesaj bekle">Üretim başlamadı: ${fmt2(r.gelen)} kg iplik geldi, henüz kumaş çıkmadı. Fire, sipariş bitince hesaplanır.</p>`;
+  else if (durum === "uretimde") mesaj = `<p class="fire-mesaj bekle">Üretimde: ${fmt2(r.giden)} kg kumaş çıktı, ${fmt2(fire)} kg iplik henüz örülmedi. Bu fire değil, kalan iplik. Sipariş bitince (iplik iadesi girilince ya da ${BITTI_GUN} gün hareket olmayınca) fire hesaplanır.</p>`;
+  else if (net > 0) mesaj = `<p class="fire-mesaj ${yuksek ? "kotu" : "iyi"}">${yuksek ? `Yüksek fire: oran %${FIRE_ESIK} sınırının üstünde, hakkın ${fmt2(fire - hak)} kg aşıldı.` : `Fire oranı %${FIRE_ESIK} sınırının altında.`}</p>`;
   $("fireSonuc").innerHTML = `
-    <div class="fire-baslik"><b>${esc(r.kod)}</b>${r.ad ? esc(r.ad) : ""}</div>
-    ${net > 0 ? `<p class="fire-mesaj ${yuksek ? "kotu" : "iyi"}">${yuksek ? "Yüksek fire: oran %" + FIRE_ESIK + " sınırının üstünde." : "Fire oranı %" + FIRE_ESIK + " sınırının altında."}</p>` : ""}
+    <div class="fire-baslik"><b>${esc(r.kod)}</b>${r.ad ? esc(r.ad) : ""}${durumRozet(h)}</div>
+    ${mesaj}
     <div class="kpis fire-kpis">
       <div class="kpi"><div class="l">Gelen iplik</div><div class="v">${fmt2(r.gelen)} kg</div></div>
       <div class="kpi"><div class="l">İade edilen</div><div class="v">${fmt2(r.iade)} kg</div></div>
       <div class="kpi"><div class="l">Net gelen</div><div class="v">${fmt2(net)} kg</div></div>
       <div class="kpi"><div class="l">Giden kumaş</div><div class="v">${fmt2(r.giden)} kg</div></div>
-      <div class="kpi ${alarm}"><div class="l">Fire</div><div class="v ${cls}">${fmt2(fire)} kg</div></div>
-      <div class="kpi ${alarm}"><div class="l">Fire oranı</div><div class="v ${cls}">${net ? "%" + fmt2(oran) : "-"}</div></div>
+      ${bitti
+        ? `<div class="kpi ${alarm}"><div class="l">Fire</div><div class="v ${cls}">${fmt2(fire)} kg</div></div>
+           <div class="kpi ${alarm}"><div class="l">Fire oranı</div><div class="v ${cls}">${net ? "%" + fmt2(oran) : "-"}</div></div>`
+        : `<div class="kpi bekle"><div class="l">Kalan iplik</div><div class="v">${fmt2(fire)} kg</div></div>
+           <div class="kpi bekle"><div class="l">Fire hakkı (%${FIRE_ESIK})</div><div class="v">${fmt2(hak)} kg</div></div>`}
     </div>
+    ${bitti && net > 0 ? `<p class="ipucu">Fire hakkı (%${FIRE_ESIK}): ${fmt2(hak)} kg · kullanılan: ${fmt2(Math.max(0, fire))} kg · ${fire <= hak ? "kalan hak: " + fmt2(hak - fire) + " kg" : "aşılan: " + fmt2(fire - hak) + " kg"}</p>` : ""}
     ${net === 0 ? '<p class="ipucu">Net gelen iplik 0 olduğu için oran hesaplanamıyor.</p>' : ""}`;
 }
 
@@ -586,7 +612,7 @@ async function fireListeYukle() {
   try {
     let tum = [], bas = 0;
     while (true) {
-      const parca = await sb(`fire_malzeme?select=kod,ad,gelen,iade,giden,acilis_tarihi,ilk_hareket&order=kod.desc&offset=${bas}&limit=1000`);
+      const parca = await sb(`fire_malzeme?select=kod,ad,gelen,iade,giden,acilis_tarihi,ilk_hareket,son_hareket&order=kod.desc&offset=${bas}&limit=1000`);
       tum = tum.concat(parca);
       if (parca.length < 1000) break;
       bas += 1000;
@@ -611,22 +637,26 @@ function fireListeCiz() {
   liste = liste.slice(0, sinirli ? SON_SIPARIS : 2000);
   if (!toplam) { el.innerHTML = '<div class="bos">Eşleşen kayıt yok.</div>'; return; }
   let html = `<div class="kaydir"><table class="fire-tablo"><thead><tr><th>Kod</th><th>Açılış</th><th>Net Gelen (kg)</th><th>Giden (kg)</th><th>Fire (kg)</th><th>Fire %</th></tr></thead><tbody>`;
+  const hucre = h => h.durum === "bitti"
+    ? { fire: fmt2(h.fire), oran: h.net ? "%" + fmt2(h.oran) : "-" }
+    : { fire: `<span class="soluk">kalan ${fmt2(h.fire)}</span>`, oran: `<span class="soluk">${DURUM_ETIKET[h.durum]}</span>` };
   html += liste.map(r => {
-    const h = fireHesap(r), { net, fire, oran } = h;
+    const h = fireHesap(r), { net } = h, c = hucre(h);
     const yuksek = yuksekMi(h);
-    const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
-    return `<tr class="tik${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}"><td><div class="kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : ""}</div>${r.ad ? `<div class="ad">${esc(r.ad)}</div>` : ""}</td><td>${tarih(acilisAnahtar(r) || null)}</td><td>${fmt2(net)}</td><td>${fmt2(r.giden)}</td><td class="${cls}">${fmt2(fire)}</td><td class="oran ${cls}">${net ? "%" + fmt2(oran) : "-"}</td></tr>`;
+    const cls = h.durum !== "bitti" ? "" : (yuksek ? "neg" : (h.fire < 0 ? "pos" : ""));
+    return `<tr class="tik${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}"><td><div class="kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : durumRozet(h)}</div>${r.ad ? `<div class="ad">${esc(r.ad)}</div>` : ""}</td><td>${tarih(acilisAnahtar(r) || null)}</td><td>${fmt2(net)}</td><td>${fmt2(r.giden)}</td><td class="${cls}">${c.fire}</td><td class="oran ${cls}">${c.oran}</td></tr>`;
   }).join("");
   html += `</tbody></table></div>`;
   html += `<div class="sip-kartlar">` + liste.map(r => {
-    const h = fireHesap(r), { net, fire, oran } = h;
-    const yuksek = yuksekMi(h);
-    const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
+    const h = fireHesap(r), { net } = h;
+    const yuksek = yuksekMi(h), bitti = h.durum === "bitti";
+    const cls = !bitti ? "" : (yuksek ? "neg" : (h.fire < 0 ? "pos" : ""));
     return `<div class="sip-kart${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}">
-      <div class="sk-kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : ""}</div>
+      <div class="sk-kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : durumRozet(h)}</div>
       <div class="sk-ad">${r.ad ? esc(r.ad) + " · " : ""}Açılış ${tarih(acilisAnahtar(r) || null)}</div>
       <dl><dt>Net gelen</dt><dd>${fmt2(net)} kg</dd><dt>Giden</dt><dd>${fmt2(r.giden)} kg</dd>
-      <dt>Fire</dt><dd class="${cls}">${fmt2(fire)} kg</dd><dt>Fire %</dt><dd class="${cls}">${net ? "%" + fmt2(oran) : "-"}</dd></dl></div>`;
+      ${bitti ? `<dt>Fire</dt><dd class="${cls}">${fmt2(h.fire)} kg</dd><dt>Fire %</dt><dd class="${cls}">${net ? "%" + fmt2(h.oran) : "-"}</dd>`
+              : `<dt>Kalan iplik</dt><dd>${fmt2(h.fire)} kg</dd><dt>Durum</dt><dd>${DURUM_ETIKET[h.durum]}</dd>`}</dl></div>`;
   }).join("") + `</div>`;
   if (sinirli && toplam > liste.length) html += `<button class="daha" id="tumSiparis">Tüm siparişleri göster (${fmt(toplam)})</button>`;
   else if (fireHepsi && !q && !$("sadeceYuksek").checked) html += `<button class="daha" id="sonSiparis">Sadece son ${SON_SIPARIS} siparişi göster</button>`;
