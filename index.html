@@ -52,6 +52,8 @@
   .sifre { position: relative; }
   .sifre input { padding-right: 50px; }
   .sifre button { position: absolute; right: 6px; top: 4px; width: 40px; height: 38px; border: 0; background: none; cursor: pointer; color: var(--yazi); display: flex; align-items: center; justify-content: center; }
+  .hatirla { display: flex !important; align-items: center; gap: 9px; margin: -6px 0 20px !important; font-size: 14.5px !important; font-weight: 500; color: var(--yazi); cursor: pointer; user-select: none; }
+  .hatirla input { width: 20px !important; height: 20px !important; margin: 0 !important; padding: 0 !important; accent-color: var(--bordo); cursor: pointer; }
   .g-btn { width: 100%; height: 48px; border: 0; border-radius: 8px; background: linear-gradient(180deg, var(--bordo-acik), var(--bordo)); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 16px rgba(94,26,38,.25); margin-top: 6px; }
   .g-btn:hover { background: var(--bordo-koyu); }
   .g-btn:disabled { opacity: .65; cursor: wait; }
@@ -321,6 +323,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
         </button>
       </div>
+      <label class="hatirla"><input type="checkbox" id="beniHatirla" checked /> Beni hatırla</label>
       <button class="g-btn" id="girisBtn" type="submit">Giriş Yap</button>
     </form>
   </div>
@@ -403,8 +406,19 @@ const $ = id => document.getElementById(id);
 
 /* ---------------- Oturum ---------------- */
 let oturum = null;
-function oturumKaydet(o) { oturum = o; try { if (o) localStorage.setItem(OTURUM_ANAHTAR, JSON.stringify(o)); else localStorage.removeItem(OTURUM_ANAHTAR); } catch (e) {} }
-function oturumOku() { try { const s = localStorage.getItem(OTURUM_ANAHTAR); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+// "Beni hatirla" isaretliyse oturum kalici (localStorage), degilse sadece tarayici acikken (sessionStorage) tutulur
+function depolar() { const d = []; try { d.push(localStorage); } catch (e) {} try { d.push(sessionStorage); } catch (e) {} return d; }
+function oturumKaydet(o) {
+  oturum = o;
+  for (const d of depolar()) { try { d.removeItem(OTURUM_ANAHTAR); } catch (e) {} }
+  if (!o) return;
+  const kalici = o.hatirla !== false;
+  try { (kalici ? localStorage : sessionStorage).setItem(OTURUM_ANAHTAR, JSON.stringify(o)); } catch (e) {}
+}
+function oturumOku() {
+  for (const d of depolar()) { try { const s = d.getItem(OTURUM_ANAHTAR); if (s) return JSON.parse(s); } catch (e) {} }
+  return null;
+}
 
 async function authIstek(grant, body) {
   const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=" + grant, {
@@ -418,7 +432,7 @@ async function authIstek(grant, body) {
 async function tokenAl() {
   if (!oturum) throw Object.assign(new Error("oturum yok"), { oturum: true });
   if (oturum.expires_at - 60 < Date.now() / 1000) {
-    try { oturumKaydet(await authIstek("refresh_token", { refresh_token: oturum.refresh_token })); }
+    try { const h = oturum.hatirla; const yeni = await authIstek("refresh_token", { refresh_token: oturum.refresh_token }); yeni.hatirla = h; oturumKaydet(yeni); }
     catch (e) { oturumKaydet(null); throw Object.assign(new Error("Oturum süresi doldu"), { oturum: true }); }
   }
   return oturum.access_token;
@@ -442,6 +456,7 @@ async function sb(path) {
 
 function girisGoster(mesaj) {
   $("uygulama").hidden = true; $("girisEkrani").hidden = false;
+  try { const k = localStorage.getItem("bt_kadi"); if (k && !$("kAdi").value) $("kAdi").value = k; $("beniHatirla").checked = localStorage.getItem("bt_hatirla") !== "0"; } catch (e) {}
   $("girisHata").hidden = !mesaj; $("girisHata").textContent = mesaj || "";
 }
 
@@ -456,7 +471,11 @@ $("girisForm").addEventListener("submit", async ev => {
   const eposta = ad.includes("@") ? ad : ad + EPOSTA_UZANTI;
   btn.disabled = true; btn.textContent = "Giriş yapılıyor...";
   try {
-    oturumKaydet(await authIstek("password", { email: eposta, password: sifre }));
+    const hatirla = $("beniHatirla").checked;
+    const yeni = await authIstek("password", { email: eposta, password: sifre });
+    yeni.hatirla = hatirla;
+    oturumKaydet(yeni);
+    try { if (hatirla) { localStorage.setItem("bt_kadi", ad); localStorage.setItem("bt_hatirla", "1"); } else { localStorage.removeItem("bt_kadi"); localStorage.setItem("bt_hatirla", "0"); } } catch (e) {}
     $("kSifre").value = "";
     uygulamaBaslat();
   } catch (e) {
