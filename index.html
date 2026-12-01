@@ -399,7 +399,7 @@
       </div>
       <div class="kart">
         <h2 id="sipBaslik">Son Açılan Siparişler</h2>
-        <p class="ipucu">En son açılan sipariş en üstte. Üstteki kutuya yazınca tüm siparişlerde arar. Bir satıra dokunursanız detayı açılır. Fire sadece biten siparişlerde hesaplanır (iplik iadesi girilmiş ya da 10 gündür hareket yok); %5'in üstü kırmızıyla işaretlenir. Devam edenler "Üretimde", kumaşı hiç çıkmamışlar "Başlamadı" olarak görünür.</p>
+        <p class="ipucu">En son açılan sipariş en üstte. Üstteki kutuya yazınca tüm siparişlerde arar. Bir satıra dokunursanız detayı açılır. Fire, 10 gündür hiç işlem görmeyen (bitmiş) siparişlerde hesaplanır; %5'in üstü kırmızıyla işaretlenir. Devam edenler "Üretimde", kumaşı hiç çıkmamışlar "Başlamadı" olarak görünür.</p>
         <div class="uyari-serit"><span id="yuksekSayi"></span><label class="secim"><input type="checkbox" id="sadeceYuksek" /> Sadece %5 üstünü göster</label></div>
         <div id="fireListe"><div class="bos">Yükleniyor...</div></div>
       </div>
@@ -542,9 +542,9 @@ document.querySelectorAll(".sekme, .alt-sekme").forEach(t => t.addEventListener(
 /* ---------------- Fire ---------------- */
 let fireTum = null;
 const FIRE_ESIK = 5; // yuzde: bunun ustu kirmizi uyari
-const BITTI_GUN = 10;  // iade yoksa: bu kadar gundur hareket gormeyen siparis bitmis sayilir
-// Fire sadece BITMIS sipariste degerlendirilir. Bitti = iplik iadesi girilmis (dip bobin iadesi siparis sonunda yapilir)
-// ya da BITTI_GUN gundur hic hareket yok. Kumas hic cikmadiysa "baslamadi", digerleri "uretimde" (aradaki fark kalan iplik).
+const BITTI_GUN = 10;  // bu kadar gundur hic islem olmayan siparis bitmis sayilir (kullanicinin kurali)
+// Fire sadece BITMIS sipariste degerlendirilir: son hareketin uzerinden BITTI_GUN gun gecmis olmali.
+// Kumas hic cikmadiysa "baslamadi", digerleri "uretimde" (aradaki fark kalan iplik).
 const yuksekMi = h => h.durum === "bitti" && h.net > 0 && h.oran > FIRE_ESIK;
 const DURUM_ETIKET = { baslamadi: "Başlamadı", uretimde: "Üretimde" };
 function gunOnce(d) { if (!d) return Infinity; return (Date.now() - new Date(d + "T00:00:00").getTime()) / 864e5; }
@@ -555,7 +555,7 @@ function fireHesap(r) {
   const net = r.gelen - r.iade, fire = net - r.giden;
   let durum = "bitti";
   if (r.giden <= 0 && r.gelen > 0) durum = "baslamadi";
-  else if (r.iade <= 0 && gunOnce(r.son_hareket) < BITTI_GUN) durum = "uretimde";
+  else if (gunOnce(r.son_hareket) < BITTI_GUN) durum = "uretimde";
   return { net, fire, oran: net !== 0 ? fire / net * 100 : 0, durum, hak: net > 0 ? net * FIRE_ESIK / 100 : 0 };
 }
 const durumRozet = h => h.durum === "bitti" ? "" : `<span class="rozet ${h.durum}">${DURUM_ETIKET[h.durum]}</span>`;
@@ -568,7 +568,7 @@ function fireGoster(r) {
   const alarm = yuksek ? "alarm" : "vurgu";
   let mesaj = "";
   if (durum === "baslamadi") mesaj = `<p class="fire-mesaj bekle">Üretim başlamadı: ${fmt2(r.gelen)} kg iplik geldi, henüz kumaş çıkmadı. Fire, sipariş bitince hesaplanır.</p>`;
-  else if (durum === "uretimde") mesaj = `<p class="fire-mesaj bekle">Üretimde: ${fmt2(r.giden)} kg kumaş çıktı, ${fmt2(fire)} kg iplik henüz örülmedi. Bu fire değil, kalan iplik. Sipariş bitince (iplik iadesi girilince ya da ${BITTI_GUN} gün hareket olmayınca) fire hesaplanır.</p>`;
+  else if (durum === "uretimde") mesaj = `<p class="fire-mesaj bekle">Üretimde: ${fmt2(r.giden)} kg kumaş çıktı, ${fmt2(fire)} kg iplik henüz örülmedi. Bu fire değil, kalan iplik. ${BITTI_GUN} gün hiç işlem olmazsa sipariş bitmiş sayılır ve fire o zaman hesaplanır.</p>`;
   else if (net > 0) mesaj = `<p class="fire-mesaj ${yuksek ? "kotu" : "iyi"}">${yuksek ? `Yüksek fire: oran %${FIRE_ESIK} sınırının üstünde, hakkın ${fmt2(fire - hak)} kg aşıldı.` : `Fire oranı %${FIRE_ESIK} sınırının altında.`}</p>`;
   $("fireSonuc").innerHTML = `
     <div class="fire-baslik"><b>${esc(r.kod)}</b>${r.ad ? esc(r.ad) : ""}${durumRozet(h)}</div>
