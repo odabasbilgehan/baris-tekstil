@@ -4,6 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Barış Tekstil</title>
+<meta name="theme-color" content="#5e1a26" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="ikon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Barış Tekstil" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -62,7 +70,7 @@
   .bar-marka img { height: 34px; width: auto; }
   .bar-marka b { font-family: var(--serif); font-weight: 600; font-size: 21px; letter-spacing: .3px; color: #fbefe9; white-space: nowrap; }
   .sekmeler { margin-left: auto; display: flex; align-items: stretch; height: 64px; }
-  .sekme { display: flex; align-items: center; padding: 0 18px; font-size: 14px; font-weight: 500; color: #f1dcd6; cursor: pointer; position: relative; white-space: nowrap; background: none; border: 0; }
+  .sekme { flex: none; display: flex; align-items: center; padding: 0 18px; font-size: 14px; font-weight: 500; color: #f1dcd6; cursor: pointer; position: relative; white-space: nowrap; background: none; border: 0; }
   .sekme + .sekme::before { content: ""; position: absolute; left: 0; top: 24px; bottom: 24px; width: 1px; background: rgba(233,169,133,.35); }
   .sekme:hover { color: #fff; }
   .sekme.active { color: var(--bakir-acik); font-weight: 600; }
@@ -142,9 +150,38 @@
   .kaydir { overflow-x: auto; }
   .bos { color: var(--soluk); font-size: 14px; padding: 22px 0; text-align: center; }
   .hata { color: var(--kirmizi); font-size: 14px; padding: 14px 0; }
-  .ikili { display: grid; grid-template-columns: 1fr; gap: 0; }
+  /* fire uyarisi */
+  tr.yuksek { background: #fdecea; }
+  tr.yuksek:hover { background: #fbe0dc; }
+  tr.yuksek td:first-child { box-shadow: inset 3px 0 0 var(--kirmizi); }
+  tr.yuksek td.oran { font-weight: 700; }
+  .rozet { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 10px; background: var(--kirmizi); color: #fff; font-size: 10.5px; font-weight: 600; vertical-align: 1px; white-space: nowrap; }
+  .kpi.alarm { border-color: var(--kirmizi); background: #fdecea; }
+  .kpi.alarm .l { color: var(--kirmizi); }
+  .uyari-serit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; font-size: 13.5px; }
+  .uyari-serit .sayi { color: var(--kirmizi); font-weight: 700; }
+  .secim { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; font-size: 13.5px; }
+  .secim input { width: 18px; height: 18px; accent-color: var(--kirmizi); margin: 0; }
+  .fire-mesaj { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; }
+  .fire-mesaj.kotu { color: var(--kirmizi); } .fire-mesaj.iyi { color: var(--yesil); }
+  /* borc alacak */
+  .ba-ara { height: 40px; padding: 0 12px; font: 16px var(--sans); border: 1px solid #e3cdc8; border-radius: 7px; background: #fff; width: 280px; max-width: 100%; }
+  .ba-ara:focus { outline: none; border-color: var(--bakir); }
+  .ba-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ba-ikili .kart { margin-bottom: 0; }
+  @media (max-width: 900px) { .ba-ikili { grid-template-columns: 1fr; gap: 0; } .ba-ikili .kart { margin-bottom: 18px; } }
+  .ba-ikili td:first-child { white-space: normal; min-width: 150px; }
+  @media (max-width: 600px) { .ba-ikili th:nth-child(3), .ba-ikili td:nth-child(3) { display: none; } .ba-ara { width: 100%; } }
+  .kart .toplam { font-size: 13.5px; color: var(--soluk); margin: -2px 0 12px; }
+  .kart .toplam b { color: var(--yazi); font-family: var(--serif); font-size: 16px; }
+  tfoot td { font-weight: 700; border-top: 1px solid var(--cizgi); background: var(--baslik-satir); }
 
   @media (max-width: 600px) {
+    .sekmeler { padding: 0 4px; }
+    .sekme { padding: 0 8px; font-size: 13px; }
+    .sekme.active::after { left: 8px; right: 8px; }
+    .fire-tablo th:nth-child(2), .fire-tablo td:nth-child(2), .fire-tablo th:nth-child(3), .fire-tablo td:nth-child(3) { display: none; }
+    .fire-tablo td:first-child { white-space: normal; }
     .icerik { padding: 18px 14px 48px; }
     .sayfa-baslik h1 { font-size: 28px; }
     .sayfa-baslik { flex-wrap: wrap; }
@@ -226,6 +263,7 @@
         <button class="sekme active" data-tab="fire">Fire Hesapla</button>
         <button class="sekme" data-tab="yillik">Yıllık Genel Tablo</button>
         <button class="sekme" data-tab="detay">Ay Detay</button>
+        <button class="sekme" data-tab="cari">Borç / Alacak</button>
       </nav>
       <div class="bar-kullanici"><span id="kullaniciAd"></span><button class="cikis" onclick="cikisYap()">Çıkış</button></div>
     </div>
@@ -247,7 +285,8 @@
       </div>
       <div class="kart">
         <h2>Tüm Siparişler</h2>
-        <p class="ipucu">Üstteki kutuya yazdıkça liste süzülür. Bir satıra dokunursanız detayı açılır.</p>
+        <p class="ipucu">Üstteki kutuya yazdıkça liste süzülür. Bir satıra dokunursanız detayı açılır. Fire oranı %5'in üstündeki siparişler kırmızıyla işaretlenir.</p>
+        <div class="uyari-serit"><span id="yuksekSayi"></span><label class="secim"><input type="checkbox" id="sadeceYuksek" /> Sadece %5 üstünü göster</label></div>
         <div id="fireListe"><div class="bos">Yükleniyor...</div></div>
       </div>
     </div>
@@ -255,6 +294,11 @@
     <div id="panel-yillik" hidden>
       <div class="sayfa-baslik"><h1>Yıllık Genel Tablo</h1><div class="cizgi"></div></div>
       <div id="yillikIcerik"><div class="bos">Yükleniyor...</div></div>
+    </div>
+
+    <div id="panel-cari" hidden>
+      <div class="sayfa-baslik"><h1>Borç / Alacak</h1><div class="cizgi"></div><input class="ba-ara" id="cariAra" placeholder="Cari ara..." autocomplete="off" /></div>
+      <div id="cariIcerik"><div class="bos">Yükleniyor...</div></div>
     </div>
 
     <div id="panel-detay" hidden>
@@ -343,35 +387,41 @@ $("girisForm").addEventListener("submit", async ev => {
 
 window.cikisYap = async function () {
   try { if (oturum) await fetch(SUPABASE_URL + "/auth/v1/logout", { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + oturum.access_token } }); } catch (e) {}
-  oturumKaydet(null); aylikListe = []; fireTum = null;
+  oturumKaydet(null); aylikListe = []; fireTum = null; cariTum = null;
   girisGoster("");
 };
 
 /* ---------------- Sekmeler ---------------- */
 function sekmeAc(ad) {
-  document.querySelectorAll(".sekme").forEach(t => t.classList.toggle("active", t.dataset.tab === ad));
-  ["fire","yillik","detay"].forEach(p => $("panel-" + p).hidden = p !== ad);
+  document.querySelectorAll(".sekme").forEach(t => { t.classList.toggle("active", t.dataset.tab === ad); if (t.dataset.tab === ad) try { t.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) {} });
+  ["fire","yillik","detay","cari"].forEach(p => $("panel-" + p).hidden = p !== ad);
   if (ad === "yillik") grafikleriCiz();
+  if (ad === "cari" && !cariTum) cariYukle();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll(".sekme").forEach(t => t.addEventListener("click", () => sekmeAc(t.dataset.tab)));
 
 /* ---------------- Fire ---------------- */
 let fireTum = null;
+const FIRE_ESIK = 5; // yuzde: bunun ustu kirmizi uyari
+const yuksekMi = h => h.net > 0 && h.oran > FIRE_ESIK;
 function fireHesap(r) { const net = r.gelen - r.iade, fire = net - r.giden; return { net, fire, oran: net !== 0 ? fire / net * 100 : 0 }; }
 
 function fireGoster(r) {
-  const { net, fire, oran } = fireHesap(r);
-  const cls = fire > 0 ? "neg" : "pos";
+  const h = fireHesap(r), { net, fire, oran } = h;
+  const yuksek = yuksekMi(h);
+  const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
+  const alarm = yuksek ? "alarm" : "vurgu";
   $("fireSonuc").innerHTML = `
     <div class="fire-baslik"><b>${esc(r.kod)}</b>${r.ad ? esc(r.ad) : ""}</div>
+    ${net > 0 ? `<p class="fire-mesaj ${yuksek ? "kotu" : "iyi"}">${yuksek ? "Yüksek fire: oran %" + FIRE_ESIK + " sınırının üstünde." : "Fire oranı %" + FIRE_ESIK + " sınırının altında."}</p>` : ""}
     <div class="kpis fire-kpis">
       <div class="kpi"><div class="l">Gelen iplik</div><div class="v">${fmt2(r.gelen)} kg</div></div>
       <div class="kpi"><div class="l">İade edilen</div><div class="v">${fmt2(r.iade)} kg</div></div>
       <div class="kpi"><div class="l">Net gelen</div><div class="v">${fmt2(net)} kg</div></div>
       <div class="kpi"><div class="l">Giden kumaş</div><div class="v">${fmt2(r.giden)} kg</div></div>
-      <div class="kpi vurgu"><div class="l">Fire</div><div class="v ${cls}">${fmt2(fire)} kg</div></div>
-      <div class="kpi vurgu"><div class="l">Fire oranı</div><div class="v ${cls}">${net ? "%" + fmt2(oran) : "-"}</div></div>
+      <div class="kpi ${alarm}"><div class="l">Fire</div><div class="v ${cls}">${fmt2(fire)} kg</div></div>
+      <div class="kpi ${alarm}"><div class="l">Fire oranı</div><div class="v ${cls}">${net ? "%" + fmt2(oran) : "-"}</div></div>
     </div>
     ${net === 0 ? '<p class="ipucu">Net gelen iplik 0 olduğu için oran hesaplanamıyor.</p>' : ""}`;
 }
@@ -394,6 +444,7 @@ async function fireSorgula(kod) {
 $("fireOneri").addEventListener("click", e => { const k = e.target.closest(".oneri"); if (!k) return; $("fireKod").value = k.dataset.kod; fireSorgula(k.dataset.kod); });
 $("fireForm").addEventListener("submit", e => { e.preventDefault(); fireSorgula($("fireKod").value); });
 $("fireKod").addEventListener("input", () => fireListeCiz());
+$("sadeceYuksek").addEventListener("change", () => fireListeCiz());
 
 async function fireListeYukle() {
   try {
@@ -413,15 +464,19 @@ function fireListeCiz() {
   if (!fireTum) return;
   const q = $("fireKod").value.trim().toLocaleUpperCase("tr-TR");
   let liste = fireTum.filter(r => r.gelen > 0 || r.giden > 0);
+  const yuksekToplam = liste.filter(r => yuksekMi(fireHesap(r))).length;
+  $("yuksekSayi").innerHTML = yuksekToplam ? `<span class="sayi">${fmt(yuksekToplam)}</span> siparişte fire %${FIRE_ESIK}'in üstünde.` : `Fire oranı %${FIRE_ESIK}'in üstünde olan sipariş yok.`;
+  if ($("sadeceYuksek").checked) liste = liste.filter(r => yuksekMi(fireHesap(r)));
   if (q) liste = liste.filter(r => r.kod.toLocaleUpperCase("tr-TR").includes(q) || (r.ad || "").toLocaleUpperCase("tr-TR").includes(q));
   const toplam = liste.length;
   liste = liste.slice(0, 150);
   if (!toplam) { el.innerHTML = '<div class="bos">Eşleşen kayıt yok.</div>'; return; }
-  let html = `<div class="kaydir"><table><thead><tr><th>Kod</th><th>Net Gelen (kg)</th><th>Giden (kg)</th><th>Fire (kg)</th><th>Fire %</th></tr></thead><tbody>`;
+  let html = `<div class="kaydir"><table class="fire-tablo"><thead><tr><th>Kod</th><th>Net Gelen (kg)</th><th>Giden (kg)</th><th>Fire (kg)</th><th>Fire %</th></tr></thead><tbody>`;
   html += liste.map(r => {
-    const { net, fire, oran } = fireHesap(r);
-    const cls = fire > 0 ? "neg" : "pos";
-    return `<tr class="tik" data-kod="${esc(r.kod)}"><td><div class="kod">${esc(r.kod)}</div>${r.ad ? `<div class="ad">${esc(r.ad)}</div>` : ""}</td><td>${fmt2(net)}</td><td>${fmt2(r.giden)}</td><td class="${cls}">${fmt2(fire)}</td><td class="${cls}">${net ? "%" + fmt2(oran) : "-"}</td></tr>`;
+    const h = fireHesap(r), { net, fire, oran } = h;
+    const yuksek = yuksekMi(h);
+    const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
+    return `<tr class="tik${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}"><td><div class="kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : ""}</div>${r.ad ? `<div class="ad">${esc(r.ad)}</div>` : ""}</td><td>${fmt2(net)}</td><td>${fmt2(r.giden)}</td><td class="${cls}">${fmt2(fire)}</td><td class="oran ${cls}">${net ? "%" + fmt2(oran) : "-"}</td></tr>`;
   }).join("");
   html += `</tbody></table></div>`;
   if (toplam > liste.length) html += `<p class="ipucu" style="margin:12px 0 0">${fmt(toplam)} kayıttan ilk ${liste.length} tanesi gösteriliyor. Daraltmak için kod yazın.</p>`;
@@ -544,6 +599,55 @@ async function detayYukle(yil, ay) {
   } catch (e) { if (e.message !== "oturum") el.innerHTML = `<div class="hata">Detay yüklenemedi: ${esc(e.message)}</div>`; }
 }
 
+/* ---------------- Borc / Alacak ---------------- */
+const CARI_ESIK = 2; // TL: mutlak bakiyesi bunun altindaki cariler hic gosterilmez
+let cariTum = null;
+
+async function cariYukle() {
+  try {
+    let tum = [], bas = 0;
+    while (true) {
+      const parca = await sb(`cari_bakiye?select=kod,unvan,bakiye,son_hareket,guncelleme_zamani&or=(bakiye.gte.${CARI_ESIK},bakiye.lte.-${CARI_ESIK})&order=bakiye.desc&offset=${bas}&limit=1000`);
+      tum = tum.concat(parca);
+      if (parca.length < 1000) break;
+      bas += 1000;
+    }
+    cariTum = tum.filter(r => Math.abs(r.bakiye) >= CARI_ESIK);
+    cariCiz();
+  } catch (e) { if (e.message !== "oturum") $("cariIcerik").innerHTML = `<div class="hata">Borç/alacak yüklenemedi: ${esc(e.message)}</div>`; }
+}
+
+function tarih(d) { if (!d) return "-"; const [y, m, g] = d.split("-"); return `${g}.${m}.${y}`; }
+
+function cariTablo(liste, baslik, aciklama, isaret) {
+  const toplam = liste.reduce((s, r) => s + Math.abs(r.bakiye), 0);
+  let h = `<div class="kart"><h2>${baslik}</h2><p class="toplam">${aciklama} · Toplam <b>${fmt(toplam)} ₺</b> · ${liste.length} cari</p>`;
+  if (!liste.length) return h + `<div class="bos">Kayıt yok.</div></div>`;
+  h += `<div class="kaydir"><table><thead><tr><th>Cari</th><th>Bakiye (₺)</th><th>Son hareket</th></tr></thead><tbody>`;
+  h += liste.map(r => `<tr><td>${esc(r.unvan || r.kod)}</td><td class="${isaret}">${fmt2(Math.abs(r.bakiye))}</td><td>${tarih(r.son_hareket)}</td></tr>`).join("");
+  return h + `</tbody></table></div></div>`;
+}
+
+function cariCiz() {
+  if (!cariTum) return;
+  const q = $("cariAra").value.trim().toLocaleUpperCase("tr-TR");
+  const uyan = r => !q || (r.unvan || "").toLocaleUpperCase("tr-TR").includes(q) || (r.kod || "").toLocaleUpperCase("tr-TR").includes(q);
+  const alacak = cariTum.filter(r => r.bakiye >= CARI_ESIK && uyan(r)).sort((a, b) => b.bakiye - a.bakiye);
+  const borc = cariTum.filter(r => r.bakiye <= -CARI_ESIK && uyan(r)).sort((a, b) => a.bakiye - b.bakiye);
+  const tA = alacak.reduce((s, r) => s + r.bakiye, 0), tB = borc.reduce((s, r) => s - r.bakiye, 0), net = tA - tB;
+  let html = `<div class="kpis">
+    <div class="kpi"><div class="l">Toplam alacağımız</div><div class="v pos">${fmt(tA)} ₺</div></div>
+    <div class="kpi"><div class="l">Toplam borcumuz</div><div class="v neg">${fmt(tB)} ₺</div></div>
+    <div class="kpi"><div class="l">Net (alacak − borç)</div><div class="v ${net >= 0 ? "pos" : "neg"}">${fmt(net)} ₺</div></div>
+  </div>
+  <p class="ipucu">Bakiyesi ${CARI_ESIK} ₺'nin altında olan cariler gösterilmez. Rakamlar Logo cari hesap hareketlerinden hesaplanır.</p>
+  <div class="ba-ikili">`;
+  html += cariTablo(alacak, "Alacaklarımız", "Bize borçlu cariler", "pos");
+  html += cariTablo(borc, "Borçlarımız", "Borçlu olduğumuz cariler", "neg");
+  $("cariIcerik").innerHTML = html + `</div>`;
+}
+$("cariAra").addEventListener("input", () => cariCiz());
+
 /* ---------------- Baslat ---------------- */
 async function uygulamaBaslat() {
   $("girisEkrani").hidden = true; $("uygulama").hidden = false;
@@ -567,6 +671,7 @@ async function uygulamaBaslat() {
   }
 }
 
+if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
 oturum = oturumOku();
 if (oturum && oturum.refresh_token) uygulamaBaslat(); else girisGoster("");
 }
