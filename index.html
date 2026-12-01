@@ -183,7 +183,7 @@
     .sekmeler { padding: 0 4px; }
     .sekme { padding: 0 8px; font-size: 13px; }
     .sekme.active::after { left: 8px; right: 8px; }
-    .fire-tablo th:nth-child(2), .fire-tablo td:nth-child(2), .fire-tablo th:nth-child(3), .fire-tablo td:nth-child(3) { display: none; }
+    .fire-tablo th:nth-child(3), .fire-tablo td:nth-child(3), .fire-tablo th:nth-child(4), .fire-tablo td:nth-child(4) { display: none; }
     .fire-tablo td:first-child { white-space: normal; }
     .icerik { padding: 18px 14px 48px; }
     .sayfa-baslik h1 { font-size: 28px; }
@@ -393,8 +393,8 @@
         <div id="fireSonuc"></div>
       </div>
       <div class="kart">
-        <h2>Tüm Siparişler</h2>
-        <p class="ipucu">Üstteki kutuya yazdıkça liste süzülür. Bir satıra dokunursanız detayı açılır. Fire oranı %5'in üstündeki siparişler kırmızıyla işaretlenir.</p>
+        <h2 id="sipBaslik">Son Açılan Siparişler</h2>
+        <p class="ipucu">En son açılan sipariş en üstte. Üstteki kutuya yazınca tüm siparişlerde arar. Bir satıra dokunursanız detayı açılır. Fire oranı %5'in üstündeki siparişler kırmızıyla işaretlenir.</p>
         <div class="uyari-serit"><span id="yuksekSayi"></span><label class="secim"><input type="checkbox" id="sadeceYuksek" /> Sadece %5 üstünü göster</label></div>
         <div id="fireListe"><div class="bos">Yükleniyor...</div></div>
       </div>
@@ -538,6 +538,9 @@ document.querySelectorAll(".sekme, .alt-sekme").forEach(t => t.addEventListener(
 let fireTum = null;
 const FIRE_ESIK = 5; // yuzde: bunun ustu kirmizi uyari
 const yuksekMi = h => h.net > 0 && h.oran > FIRE_ESIK;
+const SON_SIPARIS = 15;      // varsayilan olarak gosterilen son acilan siparis sayisi
+let fireHepsi = false;       // "Tum siparisleri goster" acik mi
+const acilisAnahtar = r => r.acilis_tarihi || r.ilk_hareket || "";
 function fireHesap(r) { const net = r.gelen - r.iade, fire = net - r.giden; return { net, fire, oran: net !== 0 ? fire / net * 100 : 0 }; }
 
 function fireGoster(r) {
@@ -583,11 +586,12 @@ async function fireListeYukle() {
   try {
     let tum = [], bas = 0;
     while (true) {
-      const parca = await sb(`fire_malzeme?select=kod,ad,gelen,iade,giden&order=kod.desc&offset=${bas}&limit=1000`);
+      const parca = await sb(`fire_malzeme?select=kod,ad,gelen,iade,giden,acilis_tarihi,ilk_hareket&order=kod.desc&offset=${bas}&limit=1000`);
       tum = tum.concat(parca);
       if (parca.length < 1000) break;
       bas += 1000;
     }
+    tum.sort((a, b) => acilisAnahtar(b).localeCompare(acilisAnahtar(a)) || b.kod.localeCompare(a.kod, "tr"));
     fireTum = tum; fireListeCiz();
   } catch (e) { if (e.message !== "oturum") $("fireListe").innerHTML = `<div class="hata">Liste yüklenemedi: ${esc(e.message)}</div>`; }
 }
@@ -602,14 +606,16 @@ function fireListeCiz() {
   if ($("sadeceYuksek").checked) liste = liste.filter(r => yuksekMi(fireHesap(r)));
   if (q) liste = liste.filter(r => r.kod.toLocaleUpperCase("tr-TR").includes(q) || (r.ad || "").toLocaleUpperCase("tr-TR").includes(q));
   const toplam = liste.length;
-  liste = liste.slice(0, 150);
+  const sinirli = !q && !$("sadeceYuksek").checked && !fireHepsi;
+  $("sipBaslik").textContent = sinirli ? `Son Açılan ${SON_SIPARIS} Sipariş` : (q ? "Arama Sonuçları" : "Tüm Siparişler");
+  liste = liste.slice(0, sinirli ? SON_SIPARIS : 2000);
   if (!toplam) { el.innerHTML = '<div class="bos">Eşleşen kayıt yok.</div>'; return; }
-  let html = `<div class="kaydir"><table class="fire-tablo"><thead><tr><th>Kod</th><th>Net Gelen (kg)</th><th>Giden (kg)</th><th>Fire (kg)</th><th>Fire %</th></tr></thead><tbody>`;
+  let html = `<div class="kaydir"><table class="fire-tablo"><thead><tr><th>Kod</th><th>Açılış</th><th>Net Gelen (kg)</th><th>Giden (kg)</th><th>Fire (kg)</th><th>Fire %</th></tr></thead><tbody>`;
   html += liste.map(r => {
     const h = fireHesap(r), { net, fire, oran } = h;
     const yuksek = yuksekMi(h);
     const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
-    return `<tr class="tik${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}"><td><div class="kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : ""}</div>${r.ad ? `<div class="ad">${esc(r.ad)}</div>` : ""}</td><td>${fmt2(net)}</td><td>${fmt2(r.giden)}</td><td class="${cls}">${fmt2(fire)}</td><td class="oran ${cls}">${net ? "%" + fmt2(oran) : "-"}</td></tr>`;
+    return `<tr class="tik${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}"><td><div class="kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : ""}</div>${r.ad ? `<div class="ad">${esc(r.ad)}</div>` : ""}</td><td>${tarih(acilisAnahtar(r) || null)}</td><td>${fmt2(net)}</td><td>${fmt2(r.giden)}</td><td class="${cls}">${fmt2(fire)}</td><td class="oran ${cls}">${net ? "%" + fmt2(oran) : "-"}</td></tr>`;
   }).join("");
   html += `</tbody></table></div>`;
   html += `<div class="sip-kartlar">` + liste.map(r => {
@@ -618,14 +624,18 @@ function fireListeCiz() {
     const cls = yuksek ? "neg" : (fire < 0 ? "pos" : "");
     return `<div class="sip-kart${yuksek ? " yuksek" : ""}" data-kod="${esc(r.kod)}">
       <div class="sk-kod">${esc(r.kod)}${yuksek ? '<span class="rozet">Yüksek fire</span>' : ""}</div>
-      ${r.ad ? `<div class="sk-ad">${esc(r.ad)}</div>` : ""}
+      <div class="sk-ad">${r.ad ? esc(r.ad) + " · " : ""}Açılış ${tarih(acilisAnahtar(r) || null)}</div>
       <dl><dt>Net gelen</dt><dd>${fmt2(net)} kg</dd><dt>Giden</dt><dd>${fmt2(r.giden)} kg</dd>
       <dt>Fire</dt><dd class="${cls}">${fmt2(fire)} kg</dd><dt>Fire %</dt><dd class="${cls}">${net ? "%" + fmt2(oran) : "-"}</dd></dl></div>`;
   }).join("") + `</div>`;
-  if (toplam > liste.length) html += `<p class="ipucu" style="margin:12px 0 0">${fmt(toplam)} kayıttan ilk ${liste.length} tanesi gösteriliyor. Daraltmak için kod yazın.</p>`;
+  if (sinirli && toplam > liste.length) html += `<button class="daha" id="tumSiparis">Tüm siparişleri göster (${fmt(toplam)})</button>`;
+  else if (fireHepsi && !q && !$("sadeceYuksek").checked) html += `<button class="daha" id="sonSiparis">Sadece son ${SON_SIPARIS} siparişi göster</button>`;
+  else if (toplam > liste.length) html += `<p class="ipucu" style="margin:12px 0 0">${fmt(toplam)} kayıttan ilk ${liste.length} tanesi gösteriliyor. Daraltmak için kod yazın.</p>`;
   el.innerHTML = html;
 }
 $("fireListe").addEventListener("click", e => {
+  if (e.target.id === "tumSiparis") { fireHepsi = true; fireListeCiz(); return; }
+  if (e.target.id === "sonSiparis") { fireHepsi = false; fireListeCiz(); $("panel-fire").scrollIntoView({ behavior: "smooth" }); return; }
   const tr = e.target.closest("tr.tik, .sip-kart"); if (!tr) return;
   $("fireKod").value = tr.dataset.kod; fireSorgula(tr.dataset.kod);
   window.scrollTo({ top: 0, behavior: "smooth" });
