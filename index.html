@@ -676,14 +676,13 @@ const MAKINE_SAYISI = 11, MK_CALISIYOR_GUN = 2, MK_BOS_GUN = 5;
 let mkTum = null, mkSecili = null;
 const gunFarki = t => { if (!t) return 1e9; const [y, m, g] = t.split("-").map(Number); const a = new Date(y, m - 1, g), b = new Date(); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
 const tStr = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-// Irsaliyeye yazilan "MK5 34 18E", "M2 34 18E", "MK 6 36 18E" -> MK5 / MK2 / MK6 ; "MK16/3 ..." (iki makine birlikte) -> MK1+MK6
+// Irsaliyeye yazilan "MK5 34 18E", "M2 34 18E", "MK 6 36 18E" -> MK5 / MK2 / MK6 ; MK16/MK23 gibi 11'den buyuk kodlar musteri istegi, sayilmaz
 function mkAnahtar(ham) {
   const m = /^\s*M\s*K?\s*0*(\d+)/i.exec(ham || "");
   if (!m) return (ham || "?").trim().toUpperCase();
   const n = m[1];
   if (+n >= 1 && +n <= MAKINE_SAYISI) return "MK" + (+n);
-  if (n.length === 2 && +n[0] >= 1 && +n[1] >= 1) return "MK" + n[0] + "+MK" + n[1];
-  return "MK" + n;
+  return null; // MK16/1, MK23/2 gibi musteri istegiyle yazilan kodlar gercek makine degil: sayilmaz
 }
 function mkOzellik(ham, mk) {
   // "MK5 34 18E" -> 34" · 18 fine ; tanimsizsa ham metin
@@ -712,7 +711,7 @@ function mkGrupla() {
   const ayS = tStr(new Date(bugun.getFullYear(), bugun.getMonth(), 1));
   const harita = {};
   for (let i = 1; i <= MAKINE_SAYISI; i++) harita["MK" + i] = [];
-  for (const r of mkTum) { const k = mkAnahtar(r.makine_ham || r.makine); (harita[k] = harita[k] || []).push(r); }
+  for (const r of mkTum) { const k = mkAnahtar(r.makine_ham || r.makine); if (k) (harita[k] = harita[k] || []).push(r); }
   const liste = Object.keys(harita).sort((a, b) => {
     const na = /^MK(\d+)$/.exec(a), nb = /^MK(\d+)$/.exec(b);
     if (na && nb) return na[1] - nb[1]; if (na) return -1; if (nb) return 1; return a.localeCompare(b, "tr");
@@ -741,7 +740,7 @@ function makineCiz() {
     <div class="kpi"><div class="l">Bu ay</div><div class="v">${fmt(top("ay"))} kg</div></div>
     <div class="kpi"><div class="l">Son ${MK_CALISIYOR_GUN} günde çıkış olan</div><div class="v">${calisan} / ${MAKINE_SAYISI}</div></div>
   </div>
-  <p class="ipucu">Satış irsaliyesinde "Çıkış İzleme No"ya yazılan makineye (MK1, MK5…) göre. Top sayısı Künye No'dan. "MK1+MK6" gibi kartlar iki makinenin birlikte yazıldığı irsaliyelerdir (örn. MK16/3). Ayrıntı için makineye dokunun.</p>
+  <p class="ipucu">Satış irsaliyesinde "Çıkış İzleme No"ya yazılan makineye (MK1, MK5…) göre. Top sayısı Künye No'dan. Müşteri isteğiyle yazılan MK16, MK23 gibi kodlar sayılmaz. Ayrıntı için makineye dokunun.</p>
   <div class="mk-izgara">`;
   h += liste.map(m => {
     const s = m.son;
