@@ -1060,7 +1060,7 @@ function pdfTanim() {
         { stack: [{ text: "Sayın", fontSize: 8, color: "#7d6366" }, { text: ce.unvan, bold: true, fontSize: 11 }, { text: "Cari kodu: " + ce.kod, fontSize: 8, color: "#7d6366" }] },
         { stack: [{ text: "Dönem", fontSize: 8, color: "#7d6366", alignment: "right" }, { text: (h.bas ? tarih(h.bas) : "Başlangıç") + " – " + bitis, bold: true, fontSize: 10, alignment: "right" }] }],
         margin: [0, 0, 0, 10] },
-      { table: { headerRows: 1, widths: [44, 82, 62, "*", 56, 56, 66], body: govde },
+      { table: { headerRows: 1, widths: [44, 72, 84, "*", 56, 56, 68], body: govde },
         layout: { hLineWidth: () => 0.4, vLineWidth: () => 0, hLineColor: () => "#ead6d2", paddingTop: () => 3, paddingBottom: () => 3,
           fillColor: (i) => i === 0 ? "#5e1a26" : (i === govde.length - 1 ? "#f5e4e1" : (i % 2 === 0 ? "#fbf5f4" : null)) } },
       { margin: [0, 14, 0, 0], table: { widths: ["*"], body: [[{ stack: [
