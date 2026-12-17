@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bordo: #5e1a26; --bordo-koyu: #4a1320; --bordo-acik: #7a2a36;
@@ -357,6 +357,54 @@
     .ce-k .s3 { display: flex; justify-content: space-between; gap: 8px; }
     .ce-k.devir { background: var(--baslik-satir); }
   }
+
+  /* ================= FASON ORME TALIMATI (kagit gorunumu) ================= */
+  .ft { margin-top: 18px; background: #fff; border: 1px solid #e3d8d5; border-radius: 3px; box-shadow: 0 12px 30px rgba(94,26,38,.10), 0 1px 2px rgba(0,0,0,.06); padding: 26px 28px 24px; max-width: 760px; position: relative; color: #1e1e1e; font-family: Arial, "Inter", sans-serif; overflow: hidden; }
+  .ft-ust { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .ft-logo { display: flex; align-items: center; gap: 10px; }
+  .ft-logo img { height: 46px; }
+  .ft-logo b { display: block; font-family: var(--serif); font-size: 21px; letter-spacing: 1.2px; color: var(--bordo); line-height: 1.05; }
+  .ft-logo span { font-size: 10px; letter-spacing: 1.4px; color: #555; }
+  .ft-ust h3::before, .ft-ust h3::after { display: none !important; }
+  .ft-ust h3 { border: 0 !important; padding: 0 !important; margin: 0 auto; font-size: 19px; font-weight: 700; letter-spacing: .8px; color: #222; text-align: center; }
+  .ft-tarih { font-size: 12.5px; color: #444; text-align: right; white-space: nowrap; }
+  .ft-bilgi { border: 1.5px solid #333; padding: 10px 16px; display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; font-size: 13.5px; }
+  .ft-bilgi dt { font-weight: 700; color: #333; letter-spacing: .3px; }
+  .ft-bilgi dd { margin: 0; font-weight: 700; }
+  .ft-bilgi dd::before { content: ": "; font-weight: 400; }
+  .ft-bilgi dd.vurgu { background: #f2efee; padding: 0 6px; }
+  .ft-bilgi dd.bos { color: #b1a6a4; font-weight: 400; font-style: italic; }
+  .ft-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 16px; border: 1.5px solid #333; }
+  .ft-iki > div { padding: 10px 16px 14px; }
+  .ft-iki > div + div { border-left: 1.5px solid #333; }
+  .ft-iki h4 { margin: 0 0 6px; font-size: 12.5px; letter-spacing: .6px; color: #333; font-weight: 700; display: flex; justify-content: space-between; }
+  .ft-el { font-family: "Caveat", "Segoe Print", cursive; color: #1f3f9a; font-size: 25px; line-height: 1.18; }
+  .ft-el .s { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: baseline; }
+  .ft-el .s span:nth-child(2) { text-align: right; }
+  .ft-el .s small { font-size: 17px; color: #5068b5; min-width: 48px; text-align: right; }
+  .ft-el .ac { font-size: 16px; color: #5068b5; margin: -4px 0 2px 64px; line-height: 1.1; }
+  .ft-el .t { border-top: 2px solid #1f3f9a; margin-top: 4px; padding-top: 2px; font-weight: 700; }
+  .ft-el .iade { color: #a43a2b; }
+  .ft-el .k { font-size: 20px; margin-top: 2px; }
+  .ft-bos { font-size: 12.5px; color: #9b8f8d; font-style: italic; }
+  .ft-fire { margin-top: 16px; border: 1.5px solid #333; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .ft-fire div { padding: 8px 10px; border-left: 1px solid #bbb; }
+  .ft-fire div:first-child { border-left: 0; }
+  .ft-fire span { display: block; font-size: 11px; letter-spacing: .4px; color: #555; font-weight: 700; }
+  .ft-fire b { font-size: 16px; }
+  .ft-fire .kotu b { color: #b3261e; } .ft-fire .iyi b { color: #1d7a3a; }
+  .ft-damga { position: absolute; right: 40px; top: 205px; font-family: "Caveat", cursive; font-size: 64px; color: rgba(31,63,154,.85); transform: rotate(-14deg); pointer-events: none; }
+  .ft-damga::after { content: ""; position: absolute; left: -10px; right: -10px; top: 44%; border-top: 3px solid rgba(31,63,154,.7); transform: rotate(-8deg); }
+  .ft-alt { font-size: 11.5px; color: #777; margin-top: 10px; }
+  @media (max-width: 600px) {
+    .ft { padding: 14px 12px 16px; }
+    .ft-ust { flex-wrap: wrap; gap: 8px; } .ft-ust h3 { order: 3; width: 100%; font-size: 16px; }
+    .ft-logo img { height: 36px; } .ft-logo b { font-size: 17px; }
+    .ft-bilgi { grid-template-columns: 112px 1fr; font-size: 12.5px; padding: 8px 10px; }
+    .ft-iki { grid-template-columns: 1fr; } .ft-iki > div + div { border-left: 0; border-top: 1.5px solid #333; }
+    .ft-fire { grid-template-columns: repeat(2, 1fr); } .ft-fire div { border-left: 0; border-top: 1px solid #ccc; } .ft-fire div:nth-child(-n+2) { border-top: 0; }
+    .ft-damga { font-size: 48px; right: 18px; top: 230px; }
+  }
 </style>
 </head>
 <body>
@@ -662,8 +710,84 @@ function fireGoster(r) {
            <div class="kpi bekle"><div class="l">Fire hakkı (%${FIRE_ESIK})</div><div class="v">${fmt2(hak)} kg</div></div>`}
     </div>
     ${bitti && net > 0 ? `<p class="ipucu">Fire hakkı (%${FIRE_ESIK}): ${fmt2(hak)} kg · kullanılan: ${fmt2(Math.max(0, fire))} kg · ${fire <= hak ? "kalan hak: " + fmt2(hak - fire) + " kg" : "aşılan: " + fmt2(fire - hak) + " kg"}</p>` : ""}
-    ${net === 0 ? '<p class="ipucu">Net gelen iplik 0 olduğu için oran hesaplanamıyor.</p>' : ""}`;
+    ${net === 0 ? '<p class="ipucu">Net gelen iplik 0 olduğu için oran hesaplanamıyor.</p>' : ""}
+    <div id="sipForm"></div>`;
+  sipFormYukle(r, h);
 }
+
+/* ---------------- Fason orme talimati (siparis karti, kagit gibi) ----------------
+   Kaynak: Supabase "makine_cikis" tablosu siparis hareketleri icin kullaniliyor:
+   makine = "T1" gelen iplik/lycra, "T6" iade, "T8" giden kumas, "BILGI" malzeme karti
+   (BILGI satirinda ad = Aciklama 2 / fason fiyat, aciklama = Aciklama 3 / siparis miktari).
+   makine_ham = irsaliyedeki Cikis Izleme No (orn. "MK5 34 18E"), top = Kunye No, aciklama = satir aciklamasi. */
+const gunAy = t => t ? t.slice(8, 10) + "/" + t.slice(5, 7) : "";
+const sayiOku = s => { const m = String(s || "").replace(/\./g, "").replace(",", ".").match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
+async function sipFormYukle(r, h) {
+  const kap = $("sipForm"); if (!kap) return;
+  let satir = [];
+  try { satir = await sb(`makine_cikis?select=makine,makine_ham,tarih,kg,top,cari,ad,aciklama&kod=eq.${encodeURIComponent(r.kod)}&order=tarih.asc,logref.asc&limit=3000`); }
+  catch (e) { if (e.message === "oturum") return; }
+  if ($("sipForm") !== kap) return;
+  const bilgi = satir.find(x => x.makine === "BILGI") || {};
+  const tur = t => satir.filter(x => x.makine === t);
+  const gelen = tur("T1"), iade = tur("T6"), giden = tur("T8");
+  const grupla = (l, ack) => { const g = {}; l.forEach(x => { const k = x.tarih + (ack ? "|" + (x.aciklama || "") : ""); const o = g[k] = g[k] || { tarih: x.tarih, ac: x.aciklama || "", kg: 0, top: 0 }; o.kg += Number(x.kg) || 0; o.top += Number(x.top) || 0; }); return Object.values(g).sort((a, b) => (a.tarih || "").localeCompare(b.tarih || "")); };
+  const gelenG = grupla(gelen, true), iadeG = grupla(iade, true), gidenG = grupla(giden, false);
+  const firma = (gelen[0] || giden[0] || {}).cari || "";
+  const sevk = [...new Set(giden.map(x => x.cari).filter(Boolean))].join(", ");
+  const mk = [...new Set(giden.map(x => (/^\s*M\s*K?\s*0*(\d{1,2})(?!\d)/i.exec(x.makine_ham || "") || [])[1]).filter(n => n && +n >= 1 && +n <= 11).map(n => "MK" + +n))];
+  const pus = [...new Set(giden.map(x => (x.makine_ham || "").replace(/^\s*M\s*K?\s*0*\d+(\/\d+)?/i, "").trim().replace(/^(\d{2})\s*(\d{1,2})\s*E?$/i, "$1/$2")).filter(Boolean))];
+  const miktar = sayiOku(bilgi.aciklama), fiyat = bilgi.ad || "";
+  const top = l => l.reduce((s, x) => s + x.kg, 0);
+  const tGelen = top(gelenG), tIade = top(iadeG), tGiden = top(gidenG), tTop = gidenG.reduce((s, x) => s + x.top, 0);
+  const yaz = n => fmt(Math.round(n));
+  const dd = (v, bos, cls) => v ? `<dd class="${cls || ""}">${esc(v)}</dd>` : `<dd class="bos">${bos || "—"}</dd>`;
+  const logo = (document.querySelector(".bar-marka img") || {}).src || "";
+  const { net, fire, oran, durum, hak } = h;
+  const bitti = durum === "bitti", yuksek = yuksekMi(h);
+
+  let sol = gelenG.length || iadeG.length ? "" : `<div class="ft-bos">Gelen iplik kaydı yok.</div>`;
+  sol += gelenG.map(x => `<div class="s"><span>${gunAy(x.tarih)}</span><span>${yaz(x.kg)}</span><small></small></div>${x.ac ? `<div class="ac">${esc(x.ac)}</div>` : ""}`).join("");
+  if (gelenG.length > 1) sol += `<div class="s t"><span></span><span>${yaz(tGelen)}</span><small></small></div>`;
+  if (iadeG.length) sol += `<div style="margin-top:8px">` + iadeG.map(x => `<div class="s iade"><span>${gunAy(x.tarih)}</span><span>−${yaz(x.kg)}</span><small>iade</small></div>`).join("") + `</div>`;
+  let sag = gidenG.length ? "" : `<div class="ft-bos">Henüz kumaş çıkışı yok.</div>`;
+  sag += gidenG.map(x => `<div class="s"><span>${gunAy(x.tarih)}</span><span>${yaz(x.kg)}</span><small>${x.top ? x.top + " top" : ""}</small></div>`).join("");
+  if (gidenG.length) sag += `<div class="s t"><span></span><span>${yaz(tGiden)}</span><small>${tTop ? tTop + " top" : ""}</small></div>`;
+  if (gidenG.length && miktar) sag += `<div class="k">${tGiden >= miktar ? "Talimat tamamlandı" : "Kalan: " + yaz(miktar - tGiden) + " kg"}</div>`;
+
+  kap.innerHTML = `
+    <div class="ft">
+      <div class="ft-ust">
+        <div class="ft-logo">${logo ? `<img src="${logo}" alt="" />` : ""}<div><b>BARIŞ TEKSTİL</b><span>ÖRME SAN. VE TİC. A.Ş.</span></div></div>
+        <h3>FASON ÖRME TALİMATI</h3>
+        <div class="ft-tarih">Açılış: ${r.acilis_tarihi ? tarih(r.acilis_tarihi) : (r.ilk_hareket ? tarih(r.ilk_hareket) : "—")}</div>
+      </div>
+      <dl class="ft-bilgi">
+        <dt>FİRMA</dt>${dd(firma)}
+        <dt>SİPARİŞ NO</dt>${dd(r.kod)}
+        <dt>KUMAŞ CİNSİ</dt>${dd(r.ad, "", "vurgu")}
+        <dt>PUS / FEİN</dt>${dd(pus.join(", "))}
+        <dt>MAKİNE NO</dt>${dd(mk.join(", "))}
+        <dt>SİPARİŞ MİKTARI</dt>${dd(bilgi.aciklama, "Logo'da Açıklama 3'e yazın")}
+        <dt>FASON FİYAT</dt>${dd(fiyat, "Logo'da Açıklama 2'ye yazın")}
+        <dt>SEVK YERİ</dt>${dd(sevk)}
+      </dl>
+      <div class="ft-iki">
+        <div><h4><span>GELEN İPLİK / LYCRA</span><span>KG</span></h4><div class="ft-el">${sol}</div></div>
+        <div><h4><span>VERİLEN KUMAŞ</span><span>KG · TOP</span></h4><div class="ft-el">${sag}</div></div>
+      </div>
+      <div class="ft-fire">
+        <div><span>NET GELEN</span><b>${fmt2(net)} kg</b></div>
+        <div><span>VERİLEN KUMAŞ</span><b>${fmt2(r.giden)} kg</b></div>
+        <div class="${bitti ? (yuksek ? "kotu" : "iyi") : ""}"><span>${bitti ? "FİRE" : "KALAN İPLİK"}</span><b>${fmt2(fire)} kg</b></div>
+        <div class="${bitti ? (yuksek ? "kotu" : "iyi") : ""}"><span>FİRE ORANI</span><b>${bitti && net ? "%" + fmt2(oran) : "—"}</b></div>
+        <div><span>FİRE HAKKI (%${FIRE_ESIK})</span><b>${fmt2(hak)} kg</b></div>
+      </div>
+      ${satir.length ? "" : `<p class="ft-alt">Tarih tarih hareketler ofis bilgisayarındaki bir sonraki güncellemeden sonra görünür.</p>`}
+      ${bitti && gidenG.length ? `<div class="ft-damga">Bitti</div>` : ""}
+    </div>`;
+}
+
 
 async function fireSorgula(kod) {
   kod = (kod || "").trim();
