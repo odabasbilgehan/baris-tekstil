@@ -373,7 +373,7 @@
   .ft-bilgi dd { margin: 0; font-weight: 700; }
   .ft-bilgi dd::before { content: ": "; font-weight: 400; }
   .ft-bilgi dd.vurgu { background: #f2efee; padding: 0 6px; }
-  .ft-bilgi dd.bos { color: #b1a6a4; font-weight: 400; font-style: italic; }
+  .ft-bilgi dd.ft-yok { color: #b1a6a4; font-weight: 400; font-style: italic; }
   .ft-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 16px; border: 1.5px solid #333; }
   .ft-iki > div { padding: 10px 16px 14px; }
   .ft-iki > div + div { border-left: 1.5px solid #333; }
@@ -741,7 +741,7 @@ async function sipFormYukle(r, h) {
   const top = l => l.reduce((s, x) => s + x.kg, 0);
   const tGelen = top(gelenG), tIade = top(iadeG), tGiden = top(gidenG), tTop = gidenG.reduce((s, x) => s + x.top, 0);
   const yaz = n => fmt(Math.round(n));
-  const dd = (v, bos, cls) => v ? `<dd class="${cls || ""}">${esc(v)}</dd>` : `<dd class="bos">${bos || "—"}</dd>`;
+  const dd = (v, bos, cls) => v ? `<dd class="${cls || ""}">${esc(v)}</dd>` : `<dd class="ft-yok">${bos || "—"}</dd>`;
   const logo = (document.querySelector(".bar-marka img") || {}).src || "";
   const { net, fire, oran, durum, hak } = h;
   const bitti = durum === "bitti", yuksek = yuksekMi(h);
