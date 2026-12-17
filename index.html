@@ -765,7 +765,7 @@ async function sipFormYukle(r, h) {
     </div>
     <div class="ft">
       <div class="ft-ust">
-        <div class="ft-logo">${logo ? `<img src="${logo}" alt="" />` : ""}<div><b>BARIŞ TEKSTİL</b><span>ÖRME SAN. VE TİC. A.Ş.</span></div></div>
+        <div class="ft-logo">${logo ? `<img src="${logo}" alt="" />` : ""}<div><b>BARIŞ TEKSTİL</b><span>SAN. VE TİC. A.Ş.</span></div></div>
         <h3>FASON ÖRME TALİMATI</h3>
         <div class="ft-tarih">Açılış: ${r.acilis_tarihi ? tarih(r.acilis_tarihi) : (r.ilk_hareket ? tarih(r.ilk_hareket) : "—")}</div>
       </div>
@@ -832,7 +832,7 @@ function ftPdfTanim() {
     content: [
       { columns: [
         logo ? { image: logo, width: 40, margin: [0, 0, 8, 0] } : { text: "", width: 1 },
-        { stack: [{ text: "BARIŞ TEKSTİL", bold: true, fontSize: 15, color: "#5e1a26", characterSpacing: 1 }, { text: "ÖRME SAN. VE TİC. A.Ş.", fontSize: 7.5, color: "#555", characterSpacing: 1.2 }], width: 160, margin: [0, 6, 0, 0] },
+        { stack: [{ text: "BARIŞ TEKSTİL", bold: true, fontSize: 15, color: "#5e1a26", characterSpacing: 1 }, { text: "SAN. VE TİC. A.Ş.", fontSize: 7.5, color: "#555", characterSpacing: 1.2 }], width: 160, margin: [0, 6, 0, 0] },
         { text: "FASON ÖRME TALİMATI", bold: true, fontSize: 15, alignment: "center", margin: [0, 12, 0, 0] },
         { text: "Açılış: " + acilis, fontSize: 9, alignment: "right", width: 100, margin: [0, 15, 0, 0] }] },
       { margin: [0, 14, 0, 0], table: { widths: [120, "*"], body: bilgi }, layout: { hLineWidth: (i, n) => (i === 0 || i === n.table.body.length) ? 1.2 : 0, vLineWidth: (i, n) => (i === 0 || i === n.table.widths.length) ? 1.2 : 0, paddingLeft: () => 10, paddingTop: () => 2, paddingBottom: () => 2 } },
