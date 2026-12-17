@@ -755,7 +755,14 @@ async function sipFormYukle(r, h) {
   if (gidenG.length) sag += `<div class="s t"><span></span><span>${yaz(tGiden)}</span><small>${tTop ? tTop + " top" : ""}</small></div>`;
   if (gidenG.length && miktar) sag += `<div class="k">${tGiden >= miktar ? "Talimat tamamlandı" : "Kalan: " + yaz(miktar - tGiden) + " kg"}</div>`;
 
+  ftVeri = { r, h, firma, sevk, mk, pus, bilgi, gelenG, iadeG, gidenG, tGelen, tIade, tGiden, tTop, miktar, bitti, yuksek, pdf: null };
+  setTimeout(() => { if (ftVeri) ftPdfHazirla().catch(() => {}); }, 50);
   kap.innerHTML = `
+    <div class="ce-dugmeler" style="margin:18px 0 0">
+      <button class="ce-wa" data-ft="wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>PDF – WhatsApp'tan gönder</button>
+      <button class="ce-pdf" data-ft="indir">PDF indir</button>
+      <span class="ce-durum" id="ftDurum"></span>
+    </div>
     <div class="ft">
       <div class="ft-ust">
         <div class="ft-logo">${logo ? `<img src="${logo}" alt="" />` : ""}<div><b>BARIŞ TEKSTİL</b><span>ÖRME SAN. VE TİC. A.Ş.</span></div></div>
@@ -787,6 +794,90 @@ async function sipFormYukle(r, h) {
       ${bitti && gidenG.length ? `<div class="ft-damga">Bitti</div>` : ""}
     </div>`;
 }
+let ftVeri = null;
+
+// ---- A4 PDF (pdfmake) ----
+function ftPdfTanim() {
+  const v = ftVeri, { r, h } = v, logo = logoDataUrl();
+  const MAVI = "#1f3f9a", KIR = "#a43a2b";
+  const yaz = n => fmt(Math.round(n));
+  const satir = (l, k) => ({ text: l, bold: true, fontSize: 9, color: "#333", margin: [0, 2, 0, 2] });
+  const deger = (x, bos, gri) => x ? { text: ": " + x, bold: true, fontSize: 10, margin: [0, 2, 0, 2], fillColor: gri ? "#f2efee" : null } : { text: ": " + (bos || "—"), fontSize: 9, italics: true, color: "#aaa", margin: [0, 2, 0, 2] };
+  const bilgi = [
+    ["FİRMA", deger(v.firma)], ["SİPARİŞ NO", deger(r.kod)], ["KUMAŞ CİNSİ", deger(r.ad, "", true)], ["PUS / FEİN", deger(v.pus.join(", "))],
+    ["MAKİNE NO", deger(v.mk.join(", "))], ["SİPARİŞ MİKTARI", deger(v.bilgi.aciklama)], ["FASON FİYAT", deger(v.bilgi.ad)], ["SEVK YERİ", deger(v.sevk)]
+  ].map(([l, d]) => [satir(l), d]);
+  const el = (t, o) => Object.assign({ text: t, color: MAVI, fontSize: 13 }, o || {});
+  // sol: gelen iplik/lycra
+  const sol = [];
+  v.gelenG.forEach(x => { sol.push([el(gunAy(x.tarih)), el(yaz(x.kg), { alignment: "right" }), el("")]); if (x.ac) sol.push([{ text: "" }, { text: x.ac, colSpan: 2, fontSize: 8.5, color: "#5068b5" }, {}]); });
+  if (v.gelenG.length > 1) sol.push([el(""), el(yaz(v.tGelen), { alignment: "right", bold: true, decoration: "overline" }), el("")]);
+  v.iadeG.forEach(x => sol.push([el(gunAy(x.tarih), { color: KIR }), el("−" + yaz(x.kg), { alignment: "right", color: KIR }), el("iade", { fontSize: 9, color: KIR })]));
+  if (!sol.length) sol.push([{ text: "Gelen iplik kaydı yok.", colSpan: 3, italics: true, color: "#999", fontSize: 9 }, {}, {}]);
+  // sag: verilen kumas
+  const sag = v.gidenG.map(x => [el(gunAy(x.tarih)), el(yaz(x.kg), { alignment: "right" }), el(x.top ? x.top + " top" : "", { fontSize: 9.5, color: "#5068b5", alignment: "right" })]);
+  if (v.gidenG.length) sag.push([el(""), el(yaz(v.tGiden), { alignment: "right", bold: true, decoration: "overline" }), el(v.tTop ? v.tTop + " top" : "", { fontSize: 9.5, bold: true, alignment: "right" })]);
+  if (v.gidenG.length && v.miktar) sag.push([{ text: v.tGiden >= v.miktar ? "Talimat tamamlandı" : "Kalan: " + yaz(v.miktar - v.tGiden) + " kg", colSpan: 3, color: MAVI, fontSize: 11, margin: [0, 4, 0, 0] }, {}, {}]);
+  if (!sag.length) sag.push([{ text: "Henüz kumaş çıkışı yok.", colSpan: 3, italics: true, color: "#999", fontSize: 9 }, {}, {}]);
+  const icTablo = rows => ({ table: { widths: [42, "*", 46], body: rows }, layout: "noBorders" });
+  const ft = (l, d, renk) => ({ stack: [{ text: l, fontSize: 7.5, bold: true, color: "#555" }, { text: d, fontSize: 11.5, bold: true, color: renk || "#1e1e1e", margin: [0, 2, 0, 0] }], margin: [6, 5, 6, 5] });
+  const fireRenk = h.durum === "bitti" ? (v.yuksek ? "#b3261e" : "#1d7a3a") : null;
+  const acilis = r.acilis_tarihi ? tarih(r.acilis_tarihi) : (r.ilk_hareket ? tarih(r.ilk_hareket) : "—");
+  return {
+    pageSize: "A4", pageMargins: [36, 34, 36, 40],
+    info: { title: "Fason Örme Talimatı - " + r.kod, author: "Barış Tekstil" },
+    defaultStyle: { font: "Roboto", fontSize: 10, color: "#1e1e1e" },
+    footer: (s, n) => ({ margin: [36, 10, 36, 0], columns: [{ text: FIRMA.unvan + " · " + FIRMA.adres, fontSize: 6.5, color: "#888" }, { text: "Düzenleme: " + tarih(bugunStr()), alignment: "right", fontSize: 6.5, color: "#888", width: 90 }] }),
+    background: (s, size) => (v.bitti && v.gidenG.length) ? { text: "BİTTİ", fontSize: 72, bold: true, color: MAVI, opacity: .13, absolutePosition: { x: 330, y: 150 } } : null,
+    content: [
+      { columns: [
+        logo ? { image: logo, width: 40, margin: [0, 0, 8, 0] } : { text: "", width: 1 },
+        { stack: [{ text: "BARIŞ TEKSTİL", bold: true, fontSize: 15, color: "#5e1a26", characterSpacing: 1 }, { text: "ÖRME SAN. VE TİC. A.Ş.", fontSize: 7.5, color: "#555", characterSpacing: 1.2 }], width: 160, margin: [0, 6, 0, 0] },
+        { text: "FASON ÖRME TALİMATI", bold: true, fontSize: 15, alignment: "center", margin: [0, 12, 0, 0] },
+        { text: "Açılış: " + acilis, fontSize: 9, alignment: "right", width: 100, margin: [0, 15, 0, 0] }] },
+      { margin: [0, 14, 0, 0], table: { widths: [120, "*"], body: bilgi }, layout: { hLineWidth: (i, n) => (i === 0 || i === n.table.body.length) ? 1.2 : 0, vLineWidth: (i, n) => (i === 0 || i === n.table.widths.length) ? 1.2 : 0, paddingLeft: () => 10, paddingTop: () => 2, paddingBottom: () => 2 } },
+      { margin: [0, 14, 0, 0], table: { widths: ["*", "*"], body: [
+        [{ columns: [{ text: "GELEN İPLİK / LYCRA", bold: true, fontSize: 9 }, { text: "KG", bold: true, fontSize: 9, alignment: "right", width: 60 }], margin: [4, 4, 4, 2] },
+         { columns: [{ text: "VERİLEN KUMAŞ", bold: true, fontSize: 9 }, { text: "KG · TOP", bold: true, fontSize: 9, alignment: "right", width: 60 }], margin: [4, 4, 4, 2] }],
+        [Object.assign(icTablo(sol), { margin: [4, 0, 4, 6] }), Object.assign(icTablo(sag), { margin: [4, 0, 4, 6] })]] },
+        layout: { hLineWidth: (i, n) => (i === 0 || i === n.table.body.length) ? 1.2 : 0, vLineWidth: () => 1.2 } },
+      { margin: [0, 14, 0, 0], table: { widths: ["*", "*", "*", "*", "*"], body: [[
+        ft("NET GELEN", fmt2(h.net) + " kg"), ft("VERİLEN KUMAŞ", fmt2(r.giden) + " kg"),
+        ft(h.durum === "bitti" ? "FİRE" : "KALAN İPLİK", fmt2(h.fire) + " kg", fireRenk),
+        ft("FİRE ORANI", h.durum === "bitti" && h.net ? "%" + fmt2(h.oran) : "—", fireRenk),
+        ft("FİRE HAKKI (%" + FIRE_ESIK + ")", fmt2(h.hak) + " kg")]] },
+        layout: { hLineWidth: () => 1.2, vLineWidth: (i, n) => (i === 0 || i === n.table.widths.length) ? 1.2 : .5, vLineColor: (i, n) => (i === 0 || i === n.table.widths.length) ? "#333" : "#bbb" } }
+    ]
+  };
+}
+const ftDosyaAdi = () => `Fason_Talimati_${dosyaAdi(ftVeri.r.kod)}.pdf`;
+async function ftPdfHazirla() {
+  if (ftVeri.pdf) return ftVeri.pdf;
+  await pdfKutuphane();
+  const v = ftVeri;
+  const blob = await new Promise((ok, red) => { try { pdfMake.createPdf(ftPdfTanim()).getBlob(ok); } catch (e) { red(e); } });
+  if (ftVeri !== v) return null;
+  v.pdf = new File([blob], ftDosyaAdi(), { type: "application/pdf" });
+  return v.pdf;
+}
+$("fireSonuc").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ft]"); if (!b || !ftVeri) return;
+  const durum = $("ftDurum"), indir = b.dataset.ft === "indir";
+  let f = ftVeri.pdf;
+  if (!f) {
+    durum.textContent = "PDF hazırlanıyor..."; b.disabled = true;
+    try { f = await ftPdfHazirla(); } catch (err) { durum.textContent = err.message; }
+    b.disabled = false; if (!f) return;
+    if (!indir && navigator.canShare && navigator.canShare({ files: [f] })) { durum.textContent = "PDF hazır, göndermek için tekrar dokunun."; return; }
+  }
+  durum.textContent = "";
+  if (!indir && navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f], title: "Fason Örme Talimatı", text: `${ftVeri.r.kod} fason örme talimatı – Barış Tekstil` }); }
+    catch (err) { if (err.name !== "AbortError") { durum.textContent = "Paylaşılamadı, PDF indiriliyor."; pdfIndir(f); } }
+    return;
+  }
+  pdfIndir(f); durum.textContent = "PDF indirildi.";
+});
 
 
 async function fireSorgula(kod) {
