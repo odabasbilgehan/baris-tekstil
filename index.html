@@ -735,7 +735,9 @@ async function sipFormYukle(r, h) {
   const gelenG = grupla(gelen, true), iadeG = grupla(iade, true), gidenG = grupla(giden, false);
   const firma = (gelen[0] || giden[0] || {}).cari || "";
   const sevk = [...new Set(giden.map(x => x.cari).filter(Boolean))].join(", ");
-  const mk = [...new Set(giden.map(x => (/^\s*M\s*K?\s*0*(\d{1,2})(?!\d)/i.exec(x.makine_ham || "") || [])[1]).filter(n => n && +n >= 1 && +n <= 11).map(n => "MK" + +n))];
+  let mk = [...new Set(giden.map(x => (/^\s*M\s*K?\s*0*(\d{1,2})(?!\d)/i.exec(x.makine_ham || "") || [])[1]).filter(n => n && +n >= 1 && +n <= 11).map(n => "MK" + +n))];
+  // gecerli makine no yoksa irsaliyeye ne yazildiysa onu goster (orn. MK34, MK16/1)
+  if (!mk.length) mk = [...new Set(giden.map(x => ((x.makine_ham || "").match(/^\s*M\s*K?\s*\d+(\/\d+)?/i) || [""])[0].replace(/\s+/g, "").toUpperCase()).filter(Boolean))];
   const pus = [...new Set(giden.map(x => (x.makine_ham || "").replace(/^\s*M\s*K?\s*0*\d+(\/\d+)?/i, "").trim().replace(/^(\d{2})\s*(\d{1,2})\s*E?$/i, "$1/$2")).filter(Boolean))];
   const miktar = sayiOku(bilgi.aciklama), fiyat = bilgi.ad || "";
   const top = l => l.reduce((s, x) => s + x.kg, 0);
